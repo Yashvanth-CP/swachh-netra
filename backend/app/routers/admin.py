@@ -3,6 +3,8 @@ from pydantic import BaseModel
 from app.core.database import complaints_col, users_col
 from app.dependencies.auth import require_role
 from app.utils.helpers import fix_id, to_object_id, now
+from datetime import datetime
+
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
@@ -47,3 +49,78 @@ def assign(complaint_id: str, data: AssignRequest,
         },
     )
     return fix_id(complaints_col.find_one({"_id": oid}))
+
+
+@router.get("/analytics/summary")
+def summary(admin=Depends(require_role("admin"))):
+    total = complaints_col.count_documents({})
+
+    by_status = {
+        s: complaints_col.count_documents({"status": s})
+        for s in ["submitted", "assigned", "in_progress", "resolved"]
+    }
+
+    by_category = [
+        {"category": x["_id"], "count": x["count"]}
+        for x in complaints_col.aggregate(
+            [{"$group": {"_id": "$category", "count": {"$sum": 1}}}]
+        )
+    ]
+
+    # average time to resolve, in hours
+    fmt = "%Y-%m-%d %H:%M"
+    hours = []
+    resolved = complaints_col.find(
+        {"status": "resolved", "resolved_at": {"$exists": True}},
+        {"created_at": 1, "resolved_at": 1},
+    )
+    for d in resolved:
+        diff = datetime.strptime(d["resolved_at"], fmt) - datetime.strptime(d["created_at"], fmt)
+        hours.append(diff.total_seconds() / 3600)
+    avg_hours = round(sum(hours) / len(hours), 2) if hours else None
+
+    return {
+        "total": total,
+        "by_status": by_status,
+        "by_category": by_category,
+        "avg_resolution_hours": avg_hours,
+    }
+
+
+@router.get("/analytics/hotspots")
+def hotspots(admin=Depends(require_role("admin"))):
+    # round coordinates to 3 decimals (about 100 m) and count complaints per spot
+    pipeline = [
+        {"$group": {
+            "_id": {
+                "lat": {"$round": [{"$arrayElemAt": ["$location.coordinates", 1]}, 3]},
+                "lng": {"$round": [{"$arrayElemAt": ["$location.coordinates", 0]}, 3]},
+            },
+            "count": {"$sum": 1},
+        }},
+        {"$sort": {"count": -1}},
+        {"$limit": 10},
+    ]
+    return [
+        {"lat": x["_id"]["lat"], "lng": x["_id"]["lng"], "count": x["count"]}
+        for x in complaints_col.aggregate(pipeline)
+    ]
+
+
+@router.get("/map")
+def map_pins(status: str | None = None, admin=Depends(require_role("admin"))):
+    query = {"status": status} if status else {}
+    pins = []
+    for d in complaints_col.find(query):
+        lng, lat = d["location"]["coordinates"]     # stored as [lng, lat]
+        pins.append({
+            "id": str(d["_id"]),
+            "title": d["title"],
+            "category": d.get("category"),
+            "status": d["status"],
+            "lat": lat,
+            "lng": lng,
+            "photo": (d.get("photos") or [None])[0],
+            "created_at": d["created_at"],
+        })
+    return pins
