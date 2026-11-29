@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pymongo
+python-dotenv
+PyJWT
+bcrypt
+python-multipart
+cloudinary
+pillow
