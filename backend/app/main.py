@@ -6,9 +6,17 @@ from app.utils.helpers import fix_id, to_object_id, now
 from fastapi import UploadFile, File, Form
 from app.services.cloudinary_service import upload_image
 from app.services.geo_service import get_gps_from_image
-
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Swachh Netra API")
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(auth.router)
 app.include_router(admin.router)
@@ -83,3 +91,12 @@ def get_complaint(complaint_id: str, user=Depends(get_current_user)):
     if user["role"] == "citizen" and doc.get("citizen_id") != str(user["_id"]):
         raise HTTPException(status_code=403, detail="Not your complaint")
     return fix_id(doc)
+
+@app.get("/complaints/nearby", tags=["Complaints"])
+def nearby(lat: float, lng: float, radius_m: int = 500,
+           user=Depends(get_current_user)):
+    query = {"location": {"$near": {
+        "$geometry": {"type": "Point", "coordinates": [lng, lat]},
+        "$maxDistance": radius_m,
+    }}}
+    return [fix_id(d) for d in complaints_col.find(query).limit(50)]
