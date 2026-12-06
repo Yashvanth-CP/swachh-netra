@@ -4,7 +4,7 @@ from app.core.database import complaints_col, users_col
 from app.dependencies.auth import require_role
 from app.utils.helpers import fix_id, to_object_id, now
 from datetime import datetime
-
+import re
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
@@ -12,11 +12,19 @@ class AssignRequest(BaseModel):
     crew_id: str
 
 @router.get("/complaints")
-def list_all(status: str | None = None, admin=Depends(require_role("admin"))):
+def list_all(page: int = 1, limit: int = 20,
+             status: str | None = None, category: str | None = None,
+             q: str | None = None, sort: str = "newest",
+             admin=Depends(require_role("admin"))):
     query = {}
     if status:
         query["status"] = status
-    return [fix_id(d) for d in complaints_col.find(query).sort("created_at", -1)]
+    if category:
+        query["category"] = category
+    if q:
+        query["title"] = {"$regex": re.escape(q), "$options": "i"}   # search in title
+    order = -1 if sort == "newest" else 1
+    return paginate(complaints_col, query, page, limit, [("created_at", order)])
 
 @router.get("/crews")
 def list_crews(admin=Depends(require_role("admin"))):

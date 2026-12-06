@@ -37,3 +37,11 @@ def update_task(complaint_id: str, new_status: str,
              "status": new_status, "by": str(crew["_id"]), "at": now()}}},
     )
     return fix_id(complaints_col.find_one({"_id": oid}))
+
+@router.get("/tasks")
+def my_tasks(page: int = 1, limit: int = 20, status: str | None = None,
+             crew=Depends(require_role("crew"))):
+    query = {"assigned_crew_id": str(crew["_id"])}
+    if status:
+        query["status"] = status
+    return paginate(complaints_col, query, page, limit, [("created_at", -1)])
