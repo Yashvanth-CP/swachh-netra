@@ -5,18 +5,44 @@ from pydantic import BaseModel, Field
 from app.core.database import users_col
 from app.core.security import hash_password, verify_password, create_token
 from app.dependencies.auth import get_current_user
-from typing import Optional
-from pydantic import BaseModel
-
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
+
+# ---------- Request models (must be defined BEFORE the routes) ----------
 class RegisterRequest(BaseModel):
     name: str
     email: str
     phone: str | None = None
     password: str = Field(min_length=6)
 
+
+class ProfileUpdate(BaseModel):
+    name: str | None = None
+    phone: str | None = None
+    language: str | None = None          # "en" or "kn"
+    email_notifications: bool | None = None
+
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=6)
+
+
+# ---------- Helper ----------
+def user_out(user):
+    return {
+        "id": str(user["_id"]),
+        "name": user["name"],
+        "email": user["email"],
+        "phone": user.get("phone"),
+        "role": user["role"],
+        "language": user.get("language", "en"),
+        "email_notifications": user.get("email_notifications", True),
+    }
+
+
+# ---------- Routes ----------
 @router.post("/register")
 def register(data: RegisterRequest):
     email = data.email.lower().strip()
@@ -35,6 +61,7 @@ def register(data: RegisterRequest):
     return {"id": str(user["_id"]), "name": user["name"],
             "email": email, "role": "citizen"}
 
+
 @router.post("/login")
 def login(form: OAuth2PasswordRequestForm = Depends()):
     user = users_col.find_one({"email": form.username.lower().strip()})
@@ -43,9 +70,11 @@ def login(form: OAuth2PasswordRequestForm = Depends()):
     token = create_token(str(user["_id"]), user["role"])
     return {"access_token": token, "token_type": "bearer"}
 
+
 @router.get("/me")
 def me(user=Depends(get_current_user)):
     return user_out(user)
+
 
 @router.patch("/me")
 def update_me(data: ProfileUpdate, user=Depends(get_current_user)):
@@ -67,6 +96,7 @@ def update_me(data: ProfileUpdate, user=Depends(get_current_user)):
         users_col.update_one({"_id": user["_id"]}, {"$set": changes})
     return user_out(users_col.find_one({"_id": user["_id"]}))
 
+
 @router.post("/change-password")
 def change_password(data: PasswordChange, user=Depends(get_current_user)):
     if not verify_password(data.current_password, user["password_hash"]):
@@ -76,36 +106,3 @@ def change_password(data: PasswordChange, user=Depends(get_current_user)):
         {"$set": {"password_hash": hash_password(data.new_password)}},
     )
     return {"ok": True}
-
-
-class ProfileUpdate(BaseModel):
-    name: str | None = None
-    phone: str | None = None
-    language: str | None = None
-    email_notifications: bool | None = None
-
-class PasswordChange(BaseModel):
-    current_password: str
-    new_password: str = Field(min_length=6)
-
-def user_out(user):
-    return {
-        "id": str(user["_id"]),
-        "name": user["name"],
-        "email": user["email"],
-        "phone": user.get("phone"),
-        "role": user["role"],
-        "language": user.get("language", "en"),
-        "email_notifications": user.get("email_notifications", True),
-    }
-
-class ProfileUpdate(BaseModel):
-    name: Optional[str] = None
-    phone: Optional[str] = None
-    language: Optional[str] = None            # "en" or "kn"
-    email_notifications: Optional[bool] = None
-
-
-class PasswordChange(BaseModel):
-    current_password: str
-    new_password: str
