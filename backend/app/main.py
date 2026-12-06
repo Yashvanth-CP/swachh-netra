@@ -15,7 +15,11 @@ app = FastAPI(title="Swachh Netra API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173"],
+    allow_origins=[
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://localhost:5174",   # add the port you actually see
+],
     allow_methods=["*"],
     allow_headers=["*"],
 )
