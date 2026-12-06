@@ -5,6 +5,9 @@ from pydantic import BaseModel, Field
 from app.core.database import users_col
 from app.core.security import hash_password, verify_password, create_token
 from app.dependencies.auth import get_current_user
+from typing import Optional
+from pydantic import BaseModel
+
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -95,3 +98,14 @@ def user_out(user):
         "language": user.get("language", "en"),
         "email_notifications": user.get("email_notifications", True),
     }
+
+class ProfileUpdate(BaseModel):
+    name: Optional[str] = None
+    phone: Optional[str] = None
+    language: Optional[str] = None            # "en" or "kn"
+    email_notifications: Optional[bool] = None
+
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str
