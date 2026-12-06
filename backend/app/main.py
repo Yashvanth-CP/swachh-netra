@@ -14,13 +14,15 @@ from app.routers import auth, admin, crew, misc
 app = FastAPI(title="Swachh Netra API")
 
 
+from fastapi.middleware.cors import CORSMiddleware
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "http://localhost:3000",
-    "http://localhost:5173",
-    "http://localhost:5174",   # add the port you actually see
-],
+        "https://swachh-netra-6etz8htni-yashvanth4.vercel.app",
+        "http://localhost:5173",
+    ],
+    allow_origin_regex=r"https://swachh-netra-.*\.vercel\.app",
     allow_methods=["*"],
     allow_headers=["*"],
 )
