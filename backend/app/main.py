@@ -9,6 +9,7 @@ from app.services.geo_service import get_gps_from_image
 from fastapi.middleware.cors import CORSMiddleware
 from app.utils.helpers import fix_id, to_object_id, now, paginate
 from fastapi.middleware.cors import CORSMiddleware
+from app.routers import auth, admin, crew, misc
 
 app = FastAPI(title="Swachh Netra API")
 
@@ -125,3 +126,5 @@ def my_complaints(page: int = 1, limit: int = 20, status: str | None = None,
 @app.get("/health", tags=["System"])
 def health():
     return {"status": "ok"}
+
+app.include_router(misc.router)
