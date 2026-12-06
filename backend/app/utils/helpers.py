@@ -40,3 +40,29 @@ def paginate(collection, query, page=1, limit=20, sort=None):
         "limit": limit,
         "pages": ceil(total / limit) if total else 0,
     }
+
+def is_overdue(doc):
+    if doc.get("status") == "resolved":
+        return False
+    try:
+        created = datetime.strptime(doc["created_at"], "%Y-%m-%d %H:%M")
+        return datetime.now() - created > timedelta(hours=72)
+    except Exception:
+        return False
+
+def paginate(collection, query, page=1, limit=20, sort=None):
+    page = max(page, 1)
+    limit = min(max(limit, 1), 100)
+    total = collection.count_documents(query)
+
+    cursor = collection.find(query)
+    if sort:
+        cursor = cursor.sort(sort)
+    cursor = cursor.skip((page - 1) * limit).limit(limit)
+
+    items = [fix_id(d) for d in cursor]
+    for item in items:
+        item["is_overdue"] = is_overdue(item)
+
+    return {"items": items, "total": total, "page": page, "limit": limit,
+            "pages": ceil(total / limit) if total else 0}
