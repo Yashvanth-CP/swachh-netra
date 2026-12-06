@@ -1,9 +1,8 @@
 from datetime import datetime
+from math import ceil
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import HTTPException
-from math import ceil
-
 
 VALID_FLOW = {
     "submitted": "assigned",
@@ -23,7 +22,6 @@ def to_object_id(id_str):
         return ObjectId(id_str)
     except InvalidId:
         raise HTTPException(status_code=400, detail="Invalid ID")
-
 
 def paginate(collection, query, page=1, limit=20, sort=None):
     page = max(page, 1)
