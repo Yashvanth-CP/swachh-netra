@@ -1,0 +1,179 @@
+{
+  "brand": "Swachh Netra",
+  "brandSubtitle": "Citizen Waste Collection & Grievance Monitoring",
+  "demoRibbon": "Demo data — running in offline mock mode",
+  "nav": {
+    "home": "Home",
+    "transparency": "Transparency",
+    "login": "Login",
+    "register": "Register",
+    "myComplaints": "My Complaints",
+    "reportIssue": "Report Issue",
+    "profile": "Profile & Settings",
+    "dashboard": "Dashboard",
+    "mapView": "Map View",
+    "complaints": "Complaints",
+    "crews": "Crew Management",
+    "myTasks": "My Tasks",
+    "logout": "Logout",
+    "goToPortal": "Open Portal"
+  },
+  "status": {
+    "submitted": "Submitted",
+    "assigned": "Assigned",
+    "in_progress": "In Progress",
+    "resolved": "Resolved",
+    "overdue": "Overdue"
+  },
+  "category": {
+    "garbage": "Garbage",
+    "illegal_dumping": "Illegal Dumping",
+    "overflowing_bin": "Overflowing Bin"
+  },
+  "landing": {
+    "badge": "Public Civic-Tech Platform • Bengaluru",
+    "heroTitle": "Report. Track. Resolve.",
+    "heroDesc": "Swachh Netra empowers citizens to report uncollected waste and illegal dumping with GPS precision, while enabling municipal crews and administrators to resolve issues transparently.",
+    "ctaLogin": "Sign In to Portal",
+    "ctaRegister": "Create Citizen Account",
+    "ctaTransparency": "View Public Transparency Map",
+    "stats": {
+      "total": "Total Reports",
+      "resolved": "Issues Resolved",
+      "avgHours": "Avg. Resolution (hrs)",
+      "activeCrews": "Active Crews"
+    },
+    "howTitle": "How Swachh Netra Works",
+    "howSubtitle": "Three transparent steps from citizen report to verified cleanup.",
+    "steps": [
+      {
+        "title": "1. Report with Photo & GPS",
+        "desc": "Capture a photo, confirm the exact location on the map, and submit your waste complaint in under a minute."
+      },
+      {
+        "title": "2. Track Crew Assignment",
+        "desc": "Municipal administrators assign nearby sanitation crews and you receive real-time status updates at every stage."
+      },
+      {
+        "title": "3. Verify & Rate Cleanup",
+        "desc": "Crews upload an after-cleanup photo upon completion so you can compare Before & After and rate the service."
+      }
+    ],
+    "aboutTitle": "Built for Civic Accountability",
+    "aboutDesc": "Every reported grievance is tracked with timestamps, SLA monitoring (72-hour overdue alerts), and open city-wide statistics to support Sustainable Development Goals.",
+    "sdgs": [
+      {
+        "code": "SDG 3",
+        "title": "Good Health & Well-Being",
+        "desc": "Preventing vector-borne diseases through timely waste removal."
+      },
+      {
+        "code": "SDG 11",
+        "title": "Sustainable Cities",
+        "desc": "Cleaner neighborhoods, public bins, and responsive municipal sanitation."
+      },
+      {
+        "code": "SDG 16",
+        "title": "Transparent Institutions",
+        "desc": "Open tracking, public maps, and verifiable before-and-after proof."
+      }
+    ]
+  },
+  "transparency": {
+    "title": "Citywide Transparency Portal",
+    "subtitle": "Live public record of waste collection grievances across Bengaluru wards.",
+    "mapTitle": "Anonymous Citywide Complaint Map",
+    "mapHelp": "Pin colors reflect current status. Personal citizen details are hidden for privacy.",
+    "processTitle": "How Complaints Are Handled (SDG 16)",
+    "processItems": [
+      "Every submission receives a timestamp and enters the municipal queue immediately.",
+      "Administrators assign field crews based on locality and active workload.",
+      "Any unresolved issue older than 72 hours is automatically flagged as Overdue.",
+      "Crews must upload an after-cleanup photo before closing any task."
+    ]
+  },
+  "auth": {
+    "loginTitle": "Sign in to Swachh Netra",
+    "loginSubtitle": "Access your Citizen, Municipal Admin, or Field Crew workspace.",
+    "registerTitle": "Create a Citizen Account",
+    "registerSubtitle": "Register to report waste issues and track cleanups in your ward.",
+    "name": "Full Name",
+    "email": "Email Address",
+    "phone": "Phone Number (optional)",
+    "password": "Password",
+    "signIn": "Sign In",
+    "signingIn": "Signing in...",
+    "createAccount": "Create Account",
+    "creatingAccount": "Creating account...",
+    "noAccount": "New resident?",
+    "registerLink": "Create a citizen account",
+    "hasAccount": "Already have an account?",
+    "loginLink": "Sign in here",
+    "demoAccounts": "Demo Accounts (Password: demo1234)"
+  },
+  "citizen": {
+    "myTitle": "My Complaints",
+    "mySubtitle": "Track the status of your reported waste issues and leave feedback once resolved.",
+    "reportNew": "Report an Issue",
+    "filterAll": "All",
+    "emptyTitle": "No complaints found",
+    "emptyDesc": "You have not submitted any complaints matching this filter yet.",
+    "reportPageTitle": "Report a Waste Issue",
+    "reportPageSubtitle": "Follow the 4 quick steps to alert municipal sanitation crews.",
+    "steps": {
+      "photo": "Photo",
+      "location": "Location",
+      "details": "Details",
+      "review": "Review"
+    },
+    "uploadPhoto": "Upload or Take a Photo",
+    "uploadHint": "JPG, PNG, or WebP up to 5 MB",
+    "aiChecking": "Checking photo with AI assistant...",
+    "aiGarbage": "Looks like garbage ({{confidence}}% confidence).",
+    "aiUnclear": "We could not see garbage clearly, you can still submit.",
+    "useMyLocation": "Use my current location",
+    "locating": "Detecting location...",
+    "mapHint": "Click on the map or drag the pin to adjust the exact spot.",
+    "detectedAddress": "Detected Address",
+    "nearbyTitle": "Similar complaints nearby (within 500 m)",
+    "nearbyDesc": "These open reports already exist nearby. You can still submit if yours is a separate issue.",
+    "categoryLabel": "Category",
+    "titleLabel": "Short Title",
+    "titlePlaceholder": "e.g., Overflowing bin near 4th Block bus stop",
+    "descLabel": "Description",
+    "descPlaceholder": "Describe the issue, landmark, and urgency...",
+    "next": "Next",
+    "back": "Back",
+    "submit": "Submit Complaint",
+    "submitting": "Submitting...",
+    "detailBack": "Back to My Complaints",
+    "timelineTitle": "Status Timeline",
+    "beforeAfterTitle": "Before & After Cleanup",
+    "sideBySide": "Side by Side",
+    "sliderView": "Comparison Slider",
+    "crewNoteTitle": "Crew Resolution Note",
+    "feedbackTitle": "Rate This Cleanup",
+    "feedbackSubtitle": "Let the municipality know how satisfied you are with the resolution.",
+    "feedbackComment": "Comment (optional)",
+    "feedbackSubmit": "Submit Feedback",
+    "feedbackSubmitted": "Your Feedback"
+  },
+  "profile": {
+    "title": "Profile & Settings",
+    "subtitle": "Manage your contact details, language preference, and password.",
+    "accountInfo": "Account Details",
+    "saveChanges": "Save Profile",
+    "saving": "Saving...",
+    "languageLabel": "Preferred Language",
+    "emailNotifLabel": "Email notifications on status updates",
+    "passwordSection": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "updatePassword": "Update Password"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all read",
+    "empty": "You are all caught up."
+  }
+}
