@@ -42,5 +42,56 @@ def login(form: OAuth2PasswordRequestForm = Depends()):
 
 @router.get("/me")
 def me(user=Depends(get_current_user)):
-    return {"id": str(user["_id"]), "name": user["name"],
-            "email": user["email"], "role": user["role"]}
+    return user_out(user)
+
+@router.patch("/me")
+def update_me(data: ProfileUpdate, user=Depends(get_current_user)):
+    changes = {}
+    if data.name is not None:
+        if not data.name.strip():
+            raise HTTPException(status_code=400, detail="Name cannot be empty")
+        changes["name"] = data.name.strip()
+    if data.phone is not None:
+        changes["phone"] = data.phone.strip() or None
+    if data.language is not None:
+        if data.language not in ("en", "kn"):
+            raise HTTPException(status_code=400, detail="Language must be en or kn")
+        changes["language"] = data.language
+    if data.email_notifications is not None:
+        changes["email_notifications"] = data.email_notifications
+
+    if changes:
+        users_col.update_one({"_id": user["_id"]}, {"$set": changes})
+    return user_out(users_col.find_one({"_id": user["_id"]}))
+
+@router.post("/change-password")
+def change_password(data: PasswordChange, user=Depends(get_current_user)):
+    if not verify_password(data.current_password, user["password_hash"]):
+        raise HTTPException(status_code=400, detail="Current password is wrong")
+    users_col.update_one(
+        {"_id": user["_id"]},
+        {"$set": {"password_hash": hash_password(data.new_password)}},
+    )
+    return {"ok": True}
+
+
+class ProfileUpdate(BaseModel):
+    name: str | None = None
+    phone: str | None = None
+    language: str | None = None
+    email_notifications: bool | None = None
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=6)
+
+def user_out(user):
+    return {
+        "id": str(user["_id"]),
+        "name": user["name"],
+        "email": user["email"],
+        "phone": user.get("phone"),
+        "role": user["role"],
+        "language": user.get("language", "en"),
+        "email_notifications": user.get("email_notifications", True),
+    }
