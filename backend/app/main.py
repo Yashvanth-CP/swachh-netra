@@ -7,6 +7,8 @@ from fastapi import UploadFile, File, Form
 from app.services.cloudinary_service import upload_image
 from app.services.geo_service import get_gps_from_image
 from fastapi.middleware.cors import CORSMiddleware
+from app.utils.helpers import fix_id, to_object_id, now, paginate
+
 
 app = FastAPI(title="Swachh Netra API")
 
@@ -79,9 +81,23 @@ def create_complaint(
 
 # IMPORTANT: "/my" must come BEFORE "/{complaint_id}"
 @app.get("/complaints/my", tags=["Complaints"])
-def my_complaints(user=Depends(require_role("citizen"))):
+def my_complaints(page: int = 1, limit: int = 20, status: str | None = None,
+                  user=Depends(require_role("citizen"))):
     query = {"citizen_id": str(user["_id"])}
-    return [fix_id(d) for d in complaints_col.find(query).sort("created_at", -1)]
+    if status:
+        query["status"] = status
+    return paginate(complaints_col, query, page, limit, [("created_at", -1)])
+
+@app.get("/complaints/nearby", tags=["Complaints"])
+def nearby(lat: float, lng: float, radius_m: int = 500,
+           user=Depends(get_current_user)):
+    query = {"location": {"$near": {
+        "$geometry": {"type": "Point", "coordinates": [lng, lat]},
+        "$maxDistance": radius_m,
+    }}}
+    return [fix_id(d) for d in complaints_col.find(query).limit(50)]
+
+from app.utils.helpers import fix_id, to_object_id, now, paginate
 
 @app.get("/complaints/{complaint_id}", tags=["Complaints"])
 def get_complaint(complaint_id: str, user=Depends(get_current_user)):
@@ -92,11 +108,16 @@ def get_complaint(complaint_id: str, user=Depends(get_current_user)):
         raise HTTPException(status_code=403, detail="Not your complaint")
     return fix_id(doc)
 
-@app.get("/complaints/nearby", tags=["Complaints"])
-def nearby(lat: float, lng: float, radius_m: int = 500,
-           user=Depends(get_current_user)):
-    query = {"location": {"$near": {
-        "$geometry": {"type": "Point", "coordinates": [lng, lat]},
-        "$maxDistance": radius_m,
-    }}}
-    return [fix_id(d) for d in complaints_col.find(query).limit(50)]
+
+
+@app.get("/complaints/my", tags=["Complaints"])
+def my_complaints(page: int = 1, limit: int = 20, status: str | None = None,
+                  user=Depends(require_role("citizen"))):
+    query = {"citizen_id": str(user["_id"])}
+    if status:
+        query["status"] = status
+    return paginate(complaints_col, query, page, limit, [("created_at", -1)])
+
+@app.get("/health", tags=["System"])
+def health():
+    return {"status": "ok"}
