@@ -10,19 +10,21 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.utils.helpers import fix_id, to_object_id, now, paginate
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers import auth, admin, crew, misc
-
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI(title="Swachh Netra API")
 
 
-from fastapi.middleware.cors import CORSMiddleware
+
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://swachh-netra-6etz8htni-yashvanth4.vercel.app",
+        "https://swachh-netra.vercel.app",
         "http://localhost:5173",
     ],
-    allow_origin_regex=r"https://swachh-netra-.*\.vercel\.app",
+    allow_origin_regex=r"https://swachh-netra.*\.vercel\.app",
     allow_methods=["*"],
     allow_headers=["*"],
 )
