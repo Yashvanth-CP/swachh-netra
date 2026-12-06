@@ -8,7 +8,7 @@ from app.services.cloudinary_service import upload_image
 from app.services.geo_service import get_gps_from_image
 from fastapi.middleware.cors import CORSMiddleware
 from app.utils.helpers import fix_id, to_object_id, now, paginate
-
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Swachh Netra API")
 
