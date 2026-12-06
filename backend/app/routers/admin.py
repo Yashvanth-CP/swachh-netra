@@ -5,6 +5,8 @@ from app.dependencies.auth import require_role
 from app.utils.helpers import fix_id, to_object_id, now
 from datetime import datetime
 import re
+from pydantic import BaseModel, Field
+from app.core.security import hash_password
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
@@ -28,10 +30,20 @@ def list_all(page: int = 1, limit: int = 20,
 
 @router.get("/crews")
 def list_crews(admin=Depends(require_role("admin"))):
-    return [
-        {"id": str(u["_id"]), "name": u["name"], "email": u["email"]}
-        for u in users_col.find({"role": "crew"})
-    ]
+    crews = []
+    for u in users_col.find({"role": "crew"}):
+        cid = str(u["_id"])
+        crews.append({
+            "id": cid,
+            "name": u["name"],
+            "email": u["email"],
+            "phone": u.get("phone"),
+            "active_tasks": complaints_col.count_documents(
+                {"assigned_crew_id": cid, "status": {"$in": ["assigned", "in_progress"]}}),
+            "resolved_count": complaints_col.count_documents(
+                {"assigned_crew_id": cid, "status": "resolved"}),
+        })
+    return crews
 
 @router.patch("/complaints/{complaint_id}/assign")
 def assign(complaint_id: str, data: AssignRequest,
@@ -132,3 +144,27 @@ def map_pins(status: str | None = None, admin=Depends(require_role("admin"))):
             "created_at": d["created_at"],
         })
     return pins
+
+class CrewCreate(BaseModel):
+    name: str
+    email: str
+    phone: str | None = None
+    password: str = Field(min_length=6)
+
+@router.post("/crews")
+def create_crew(data: CrewCreate, admin=Depends(require_role("admin"))):
+    email = data.email.lower().strip()
+    if users_col.find_one({"email": email}):
+        raise HTTPException(status_code=400, detail="Email already registered")
+
+    user = {
+        "name": data.name,
+        "email": email,
+        "phone": data.phone,
+        "password_hash": hash_password(data.password),
+        "role": "crew",
+        "created_at": now(),
+    }
+    users_col.insert_one(user)
+    return {"id": str(user["_id"]), "name": user["name"], "email": email,
+            "phone": user["phone"], "active_tasks": 0, "resolved_count": 0}
